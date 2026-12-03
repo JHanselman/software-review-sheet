@@ -73,7 +73,7 @@
     structure: 'e.g. Clearly structured, with separate folders for code, data and examples',
     running: 'e.g. The code runs fine. It does give a small error, however:\n```\nIn file "Carrot.m", line 587, column 9:\n```',
     correctness: 'e.g. I reran the examples in Section 6 and obtained the same results as the authors',
-    status: 'e.g. The paper says the results are unconditional, but the code uses a function that assumes GRH by default',
+    status: 'e.g. The paper says the results are unconditional, but the code uses a function that is conditional by default',
     'reproduction-level': 'e.g. Reran the examples from Section 3. According to the authors the full computation takes several weeks.',
     'ai-disclosure': 'e.g. The paper states that no AI tools were used  —  or: Not mentioned in the paper or repository',
     'ai-verification': 'e.g. The AI-generated helper functions are covered by the test suite',
@@ -83,12 +83,13 @@
   // Items with a fixed set of options (in addition to the free text)
   var CHOICES = {
     status: { multi: true, label: 'Claimed status', options: [
-      ['proven', 'Proven / certified'], ['conditional', 'Conditional (e.g. on GRH)'], ['heuristic', 'Heuristic'],
+      ['proven', 'Proven / certified'], ['conditional', 'Conditional (e.g. on BSD)'], ['heuristic', 'Heuristic'],
       ['numerical', 'Numerical'], ['unclear', 'Unclear from the paper']] },
     level: { multi: false, label: 'Reproduced up to', options: [
       ['none', 'Not attempted'], ['tests', 'Tests or small examples'], ['examples', 'Examples from the paper'],
       ['full', 'Full computation']] }
   };
+
 
   function choiceText(r) {
     var c = r.kind && CHOICES[r.kind];
@@ -608,7 +609,7 @@
             '<div class="grid-2">' +
             textField({ label: 'Version reviewed', bind: 'sources.' + x.id + '.version', value: x.version, multiline: true, ph: 'e.g. v0.1.3  —  or: No version numbering. Files reviewed were last changed on 11 March 2024' }) +
             textField({ label: 'Downloaded from', bind: 'sources.' + x.id + '.url', value: x.url, ph: 'https://github.com/…', type: 'url' }) +
-            '</div></div>';
+            '</div><div class="repo-check-bar"><button type="button" class="chip-add repo-check-btn" data-action="repo-check" data-source="' + x.id + '" title="Look up license, Readme, latest release and commit for a GitHub, GitLab or Zenodo link. Only the repository address is sent, to the site hosting it.">Check this repository online</button></div></div>';
         }).join('') +
           '<div class="addbar"><button type="button" class="chip-add chip-custom" data-act="add-source">+ Another piece of software</button>' +
           '<span class="addbar-note">e.g. when there is both a Magma and a Sage implementation</span></div>';
@@ -1434,6 +1435,14 @@
           if (isEmptyReview(state) || window.confirm('Replace your current review with the example?')) loadState(exampleState(), 'Loaded the example review.');
           break;
         case 'latex': exportLatex(); break;
+        case 'import':
+          if (window.PaperImport) window.PaperImport.open();
+          else toast('The paper import could not be loaded.', true);
+          break;
+        case 'repo-check':
+          if (window.RepoCheck) window.RepoCheck.run(a.dataset.source);
+          else toast('The repository check could not be loaded.', true);
+          break;
         case 'pdf': printPdf(); break;
       }
       return;
@@ -1477,4 +1486,38 @@
 
   // exposed for testing
   window.__review = { buildTex: buildTex, getState: function () { return state; }, renderReport: renderReport };
+
+  // Small API used by paper-import.js (filling in the sheet from an uploaded paper)
+  function ensureRow(sec, label) {
+    var rows = state[sec];
+    var existing = rows.filter(function (r) { return r.label === label; })[0];
+    if (existing) return existing;
+    var cfg = ROWS[sec];
+    var def = cfg.defaults.concat(cfg.suggestions).filter(function (d) { return d.label === label; })[0];
+    var row = { id: uid(), label: label, knowl: def ? def.knowl || null : null, ph: def ? def.ph || null : null,
+                kind: def && def.kind ? def.kind : null, choices: [], rating: '', text: '' };
+    var order = cfg.defaults.map(function (d) { return d.label; });
+    var pos = order.indexOf(label);
+    var at = rows.length;
+    if (pos >= 0) {
+      for (var j = 0; j < rows.length; j++) { var o = order.indexOf(rows[j].label); if (o < 0 || o > pos) { at = j; break; } }
+    }
+    rows.splice(at, 0, row);
+    return row;
+  }
+  window.ReviewSheet = {
+    getState: function () { return state; },
+    update: function (mutate, msg) {
+      mutate(state);
+      renderForm();
+      setView('edit');
+      persist();
+      if (msg) toast(msg);
+    },
+    ensureRow: ensureRow,
+    uid: uid,
+    toast: toast,
+    ROLES: ROLES,
+    CHOICES: CHOICES
+  };
 })();

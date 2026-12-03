@@ -41,6 +41,8 @@
         <button class="btn btn-ghost" id="btn-file" aria-haspopup="true" aria-expanded="false">File <span class="caret" aria-hidden="true"></span></button>
         <div class="menu-pop" id="menu-file" role="menu" hidden>
           <button role="menuitem" data-action="new">New review</button>
+          <button role="menuitem" data-action="import">Fill in from the paper…</button>
+          <hr>
           <button role="menuitem" data-action="open">Open saved review…</button>
           <button role="menuitem" data-action="save">Save review to file (.json)</button>
           <hr>
@@ -87,6 +89,13 @@
           <li><b>Your work is kept in this browser</b> automatically. Use <i>File&nbsp;→ Save</i> to keep a copy or move it to another computer.</li>
           <li><b>Download the result</b> as a PDF, or as a LaTeX project you can open on Overleaf.</li>
         </ol>
+        <div class="import-cta">
+          <button type="button" class="btn btn-ghost" data-action="import">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z M9.5 1.5V5H13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.5 8v4.5M6.5 10.5l2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Fill in from the paper
+          </button>
+          <span>Start from the paper's PDF or LaTeX source: title, authors, links and more are detected for you to check. The file stays on your computer.</span>
+        </div>
         <p class="intro-links">
           <button type="button" class="knowl" data-knowl="start">How to approach a software review</button>
           <button type="button" class="knowl" data-knowl="formatting_help">Formatting your text</button>
@@ -129,5 +138,7 @@
 
 <script src="knowls.js"></script>
 <script src="review.js"></script>
+<script src="paper-import.js"></script>
+<script src="repo-check.js"></script>
 </body>
 </html>

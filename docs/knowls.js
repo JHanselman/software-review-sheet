@@ -168,7 +168,8 @@ window.REVIEW_KNOWLS = {
         <li>missing or vague installation instructions;</li>
         <li>steps that could be automated with an installation script;</li>
         <li>instructions that require manually changing files, in particular editing a library written by someone else (a bad practice: will the library still work, and what happens when it is updated?).</li>
-      </ul>`
+      </ul>
+      <p>If you got the code installed only by working out missing steps yourself (or with the help of an AI assistant), the installation still needs work, even though you succeeded.</p>`
   },
 
   steps: {
@@ -177,6 +178,7 @@ window.REVIEW_KNOWLS = {
     body: `
       <p>Write down <b>all</b> steps you took when trying to install the code, even if they seem obvious.
       If the installation fails, this is what allows the authors to reproduce the problem and fix it.</p>
+      <p>Make clear which steps were not in the authors' instructions, for example by adding <i>(not in the Readme)</i>.</p>
       <p>If the paper comes with several pieces of software, keep a separate list for each (e.g. <i>Magma code</i> and <i>Sage code</i>).</p>
       <p>Tip: put commands between backticks, like <code>&#96;git clone …&#96;</code>, so they are typeset as code.</p>`
   },
@@ -222,7 +224,7 @@ window.REVIEW_KNOWLS = {
       <p>Also record what kind of correctness the paper claims (<i>Status of results</i>) and how far you got in reproducing the work (<i>Level of reproduction</i>).</p>
       <p>If you check several examples or claims (e.g. <i>Lemma 5.3</i>, <i>the polynomials in Section 6</i>), add a separate item for each.</p>
       <p><b>Formal proofs.</b> If the paper comes with a formalisation in a proof assistant (Lean, Coq, Isabelle, …), check that it contains no unfinished parts (such as Lean's <code>sorry</code>),
-      which axioms it depends on (<code>#print axioms</code> in Lean, <code>Print Assumptions</code> in Coq) and, most importantly, that the formal statement really says what the theorem in the paper says.</p>`,
+      which axioms it depends on (<code>#print axioms</code> in Lean, <code>Print Assumptions</code> in Coq) and, most importantly, that the formal statement really says what the theorem in the paper says. Also check that it builds with the stated versions of the proof assistant and its libraries.</p>`,
     guide: 'correctness'
   },
 
@@ -233,11 +235,11 @@ window.REVIEW_KNOWLS = {
       <p>Results backed by computation come with different guarantees. Check what the paper claims, and whether the code actually delivers that:</p>
       <ul>
         <li><b>Proven / certified</b>: every step is rigorous, e.g. exact arithmetic or certified numerics.</li>
-        <li><b>Conditional</b>: correct assuming a conjecture such as GRH.</li>
+        <li><b>Conditional</b>: correct assuming a conjecture, such as the Birch and Swinnerton-Dyer conjecture.</li>
         <li><b>Heuristic</b>: e.g. probabilistic algorithms or unproven bounds. Very likely correct, but not proven.</li>
         <li><b>Numerical</b>: floating-point results. Is the precision tracked, and are exact values that were recognised numerically verified afterwards?</li>
       </ul>
-      <p>Things to watch for: computer algebra systems sometimes take shortcuts by default (PARI's <code>bnfinit</code> assumes GRH unless <code>bnfcertify</code> is called; a Sage script can switch proofs off with <code>proof.all(False)</code>),
+      <p>Things to watch for: computer algebra systems sometimes take shortcuts by default (the result of PARI's <code>bnfinit</code> is conditional unless <code>bnfcertify</code> is called; a Sage script can switch proofs off with <code>proof.all(False)</code>),
       and randomised algorithms (Las Vegas or Monte Carlo? Are random seeds recorded?).</p>
       <p>If the paper does not make the status clear, choose <i>Unclear from the paper</i> and ask the authors to clarify.</p>`
   },
@@ -253,7 +255,9 @@ window.REVIEW_KNOWLS = {
         <li><b>Examples from the paper</b>: you reproduced (some of) the examples in the paper.</li>
         <li><b>Full computation</b>: you reran the main computation.</li>
       </ul>
-      <p>Nobody expects you to rerun a computation that took the authors months. Say where you stopped and why: this helps editors and readers interpret the rest of the review.</p>`
+      <p>Nobody expects you to rerun a computation that took the authors months. Say where you stopped and why: this helps editors and readers interpret the rest of the review.</p>
+      <p><b>Reproduced or reconstructed?</b> Judge by what the authors provide. If you only got this far after filling in missing pieces yourself
+      (guessing a parameter, fixing the code, or letting an AI assistant patch it), say so here: the results could be reconstructed, but are not reproducible from the paper as it stands.</p>`
   },
 
   ai: {
@@ -390,6 +394,7 @@ window.REVIEW_KNOWLS = {
       <p>Anything you want to pass on to the authors that did not fit elsewhere: suggestions for improvements, things you liked, or details about how the review was done.</p>
       <p>Feedback is useful: in the reviews behind the paper, many authors improved their code after the review, from adding a license or a short Readme to adding documentation, examples and bug fixes.</p>`
   },
+
 
   formatting_help: {
     title: "Formatting your text",

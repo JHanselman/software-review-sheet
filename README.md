@@ -18,6 +18,21 @@ Developed by Jeroen Hanselman as part of [MaRDI](https://www.mardi4nfdi.de) (Mat
 - **+ / − assessments** for each item, as in the template (`\mplus` / `\mminus`).
 - **Status of results** (proven / conditional / heuristic / numerical) and **level of reproduction** for the correctness section.
 - **Optional "Use of AI" section**: disclosure, verification of AI-generated code or results, and the reviewer's own use of AI.
+- **Fill in from the paper**: pick the paper's PDF or LaTeX source and the sheet proposes values for the
+  title and authors, links to code repositories, the software, versions and hardware the authors mention,
+  running times, availability and license statements, and whether AI use is disclosed. Only factual
+  information is extracted; the reviewer's own assessments (role of the code, installation, running,
+  correctness, readability) are never filled in automatically.
+  Each proposal is shown with the passage it was found in; only the ones the reviewer ticks are filled in,
+  and existing text is never overwritten. The file is read in the browser (PDFs with the bundled pdf.js)
+  and is **not uploaded** anywhere. Detection uses simple pattern matching, so the results need checking.
+- **Check repository online**: for links to GitHub, GitLab (also self-hosted instances) or Zenodo in Part 4,
+  the button *Check this repository online* (one per repository) asks the public API of that site for the license, Readme, latest
+  release and commit (as a proposal for *Version reviewed*), a Zenodo DOI, and which kinds of files the repository
+  contains (examples, notebooks, Dockerfile, tests, CI, `CITATION.cff`). The results are shown as proposals in the same
+  way as above. When the review lists several repositories, the text added to Part 6 starts with the
+  repository's name (or its label). A remark says when a repository has moved. Only the repository address is sent, and only to the site hosting it. Without logging in, GitHub
+  allows 60 API requests per hour per IP address; one check uses about 4 to 6.
 - **Autosave** in the browser, plus **save / open** as a `.json` file (drag and drop works too).
 - **Export**:
   - **PDF** via the browser's print dialog, styled like the LaTeX template;
@@ -27,7 +42,8 @@ Developed by Jeroen Hanselman as part of [MaRDI](https://www.mardi4nfdi.de) (Mat
   `$math$`, and automatic links.
 - **Guide page** (`guide.html`): a practical how-to for software reviewers, including guidelines for using AI in a review.
 
-Everything runs client-side. Nothing a reviewer types is sent anywhere.
+Everything runs client-side. Nothing a reviewer types is sent anywhere; the only exception is the repository address,
+when the reviewer clicks *Check this repository online*.
 
 ## Usage
 
@@ -57,12 +73,15 @@ docs/
   guide.html                   "How to perform a software review"
   review.js                    form logic, preview/PDF rendering, LaTeX export, save/load
   knowls.js                    texts of the knowls (guidance boxes)
+  paper-import.js              "Fill in from the paper": reading PDF/LaTeX and detecting information
+  repo-check.js                "Check repository online" (GitHub, GitLab, Zenodo APIs)
   review.css                   styles, including the print layout used for the PDF
   mardi.png                    MaRDI logo used in the review header (and in the LaTeX export)
   mardi-logo.png               MaRDI logo in the introduction of both pages
   mardi-mark.png               small MaRDI logo for the page footer
   software-reviewing-logo.png  Software Reviewing logo (page header and this README)
   favicon.png                  browser-tab icon (the rabbit from the logo)
+  vendor/pdfjs/                pdf.js 3.11.174 (Apache-2.0), used to read PDFs locally
 ```
 
 ### Editing the content
@@ -72,6 +91,10 @@ docs/
   (`FILE_TYPES`, `ROLES`, `PLACEHOLDERS`, `CHOICES`, `ROWS`, `PARTS`, `HINTS`).
 - **The LaTeX output** is generated in `buildTex()` in `docs/review.js`. The preamble, header and `TLCresume.sty`
   are embedded as strings there.
+
+- **What "Fill in from the paper" looks for** is defined in `detect()` in `docs/paper-import.js`
+  (e.g. the `SOFTWARE` list of systems whose versions are picked up, and the patterns for hardware,
+  running times, availability/license statements and AI disclosure).
 
 ### Saved review format
 
@@ -87,5 +110,6 @@ Unknown or missing fields are filled with defaults when a file is opened, so old
 
 ## License
 
-GPL-3.0, see [LICENSE](LICENSE). The review layout and `TLCresume.sty` are adapted from the template by
+GPL-3.0, see [LICENSE](LICENSE). The bundled [pdf.js](https://mozilla.github.io/pdf.js/) in `docs/vendor/pdfjs/`
+is licensed under the Apache License 2.0 (see the LICENSE file in that folder). The review layout and `TLCresume.sty` are adapted from the template by
 [Timmy Chan](https://github.com/TimmyChan), as in the original code review template.

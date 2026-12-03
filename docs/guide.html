@@ -43,6 +43,7 @@
         <li><a href="#writing"><span class="toc-num">5</span><span class="toc-title">Writing up the review</span></a></li>
         <li><a href="#ai-reviewers"><span class="toc-num">6</span><span class="toc-title">Using AI as a reviewer</span></a></li>
         <li><a href="#ai-authors"><span class="toc-num">7</span><span class="toc-title">AI use by the authors</span></a></li>
+        <li><a href="#why"><span class="toc-num">8</span><span class="toc-title">Why review code when AI can fill the gaps?</span></a></li>
       </ol>
       <div class="sidebar-foot">
         <a href="https://doi.org/10.1090/noti3210" target="_blank" rel="noopener" class="paper-link">
@@ -99,7 +100,8 @@
       <h2>The review, step by step</h2>
       <ol>
         <li><b>Read the abstract and introduction, and skim the paper.</b> What role does the code play: a new algorithm, a faster one, a database, examples, part of a proof?
-          <span class="sheet-ref">→ <a href="index.html#part-role">sheet, part 5</a></span></li>
+          <span class="sheet-ref">→ <a href="index.html#part-role">sheet, part 5</a></span>
+          <br>Tip: <i>Fill in from the paper</i> on the review sheet reads the paper's PDF or LaTeX source (on your own computer) and proposes the title, authors, code links, software versions and more for you to check.</li>
         <li><b>Make a list of the claims that depend on code.</b> For each theorem, example or table: which file produces it, what output do you expect, and how long should it take?
           If the authors provide such a list, even better.</li>
         <li><b>Scan the repository.</b> License, hosting, Readme, documentation, and what files there are.
@@ -126,7 +128,7 @@
       <p>Check what the paper claims about its results, and whether the code delivers that:</p>
       <ul>
         <li><b>Proven or certified:</b> every step is rigorous, using exact arithmetic or certified numerics (e.g. interval or ball arithmetic).</li>
-        <li><b>Conditional:</b> correct assuming a conjecture such as GRH.</li>
+        <li><b>Conditional:</b> correct assuming a conjecture, such as the Birch and Swinnerton-Dyer conjecture.</li>
         <li><b>Heuristic:</b> based on probabilistic algorithms or unproven bounds.</li>
         <li><b>Numerical:</b> floating-point results, possibly with recognition of exact values.</li>
       </ul>
@@ -141,19 +143,35 @@
       <p>If the paper does not make the status clear, that is not necessarily a flaw in the code, but it is a good question to ask the authors.</p>
 
       <h3 id="levels">Levels of reproduction</h3>
-      <p>Record how far you got. This lets editors and readers interpret the rest of the review:</p>
-      <ol class="levels">
+      <p>Record how far you got, under <i>Level of reproduction</i> in the correctness part of the sheet
+      (<a href="index.html#part-correctness">part 10</a>). This lets editors and readers interpret the rest of the review. The options are:</p>
+      <ul>
         <li><b>Not attempted</b>: e.g. no licence, or the code could not be installed.</li>
-        <li><b>Tests or small examples</b> ran successfully.</li>
-        <li><b>Examples from the paper</b> were reproduced.</li>
-        <li><b>The full computation</b> was rerun.</li>
-      </ol>
+        <li><b>Tests or small examples</b>: the test suite or toy examples ran.</li>
+        <li><b>Examples from the paper</b>: (some of) the examples in the paper were reproduced.</li>
+        <li><b>Full computation</b>: the main computation was rerun.</li>
+      </ul>
       <p>Nobody expects you to rerun a computation that took months. In that case, smaller examples, test files, verification files, or a second implementation can still give confidence that the results are correct.</p>
+
+      <h3 id="reconstructed">Reproduced, or reconstructed?</h3>
+      <p>Judge reproducibility by <b>what the authors provide</b>, not by what a resourceful reviewer manages to piece together.
+      If you only got the results after guessing a missing parameter, fixing an import, rewriting a function for a newer version of the software,
+      or letting an AI assistant patch the code until it ran, then the results could be <i>reconstructed</i>, but the paper does not make them <i>reproducible</i>.</p>
+      <p>Reconstructing is fine, and often the only way to check the results at all. Just say so in the review:</p>
+      <ul>
+        <li>list what you had to add or change, in the installation steps or under <i>Running the code</i>;</li>
+        <li>count it against the instructions or documentation, even though you succeeded in the end;</li>
+        <li>make clear in <i>Level of reproduction</i> whether you got there with the materials as provided.</li>
+      </ul>
+      <p>This matters more now that AI tools can fill in many gaps. A reviewer who can make it work is not the same as a reader who can.</p>
 
       <h3 id="formal">Formal proofs</h3>
       <p>If the paper comes with a formalisation in a proof assistant (Lean, Coq, Isabelle, …), check that it contains no unfinished parts (such as Lean's <code>sorry</code>),
       which axioms it relies on (<code>#print axioms</code> in Lean, <code>Print Assumptions</code> in Coq), and above all that the <b>formal statement says what the theorem in the paper says</b>.
       A correct proof of the wrong statement is easy to miss.</p>
+      <p>Also check that the formalisation <b>builds with the versions it states</b> (of the proof assistant and of libraries such as Mathlib), since these change quickly.
+      For a large formalisation you do not need to read every proof; the proof assistant does that. Concentrate on what it cannot check for you:
+      the main statements, the definitions they use, and any axioms or assumptions added along the way.</p>
     </section>
 
     <section class="card prose" id="safety">
@@ -207,7 +225,7 @@
           <h3><svg class="mk" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="#D06631" stroke-width="2.6"/></svg>Be careful with</h3>
           <ul>
             <li>Reporting problems the AI found that you have not reproduced yourself. Invented bugs cost authors a lot of time.</li>
-            <li>Coding agents that keep patching the code until it runs. "It runs" and "it runs after these changes" are very different results.</li>
+            <li>Coding agents that keep patching the code until it runs. "It runs" and "it runs after these changes" are very different results (see <a href="#reconstructed">reproduced or reconstructed</a>).</li>
             <li>Installation steps that only "the assistant figured out". Write down steps a person can repeat.</li>
             <li>Agents running untrusted code with access to your files or credentials (see <a href="#safety">section 4</a>).</li>
             <li>Letting the AI judge whether the mathematics is correct.</li>
@@ -237,6 +255,22 @@
           Most importantly, the results should come with something that can be checked <b>independently of the AI</b>, such as a certificate or a verification script.</li>
       </ul>
       <p>The authors remain fully responsible for their code and results, however they were produced.</p>
+    </section>
+
+    <section class="card prose" id="why">
+      <span class="section-num">Section 8</span>
+      <h2>Why review code when AI can fill the gaps?</h2>
+      <p>AI tools can now read unfamiliar code, repair broken installations and sometimes rewrite missing pieces. That does not make technical review less necessary:</p>
+      <ul>
+        <li><b>Missing code and data cannot be recovered.</b> An AI can produce something that looks like the missing script or dataset, but not the one the authors actually used.
+          Only the authors can provide that.</li>
+        <li><b>Reproducibility should not depend on a particular tool.</b> A paper should still be checkable in ten years, by a person, without relying on a service that may change or disappear.</li>
+        <li><b>Code and data decay.</b> Software stops running on new systems, links break, and files without documentation or metadata become hard to interpret.
+          A review is the moment to make sure the code is archived, versioned and documented while the authors can still fix it.</li>
+        <li><b>Some computations cannot simply be rerun.</b> When a computation took months, the next reader depends on what the authors recorded: verification files, smaller examples, the exact setup.</li>
+        <li><b>Formal proofs need checking too.</b> The proof assistant checks the proofs, but not whether the formal statements match the paper (see <a href="#formal">formal proofs</a>).</li>
+      </ul>
+      <p>Good documentation also makes AI tools more useful: they work better with code, data and paper that were prepared together than with pieces they have to reconstruct.</p>
     </section>
 
     <section class="card prose">
